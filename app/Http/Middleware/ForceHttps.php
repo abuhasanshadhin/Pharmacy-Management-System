@@ -12,7 +12,7 @@ class ForceHttps
     {
         // Force HTTPS behind Render's reverse proxy
         $request->setTrustedProxies([$request->getClientIp()], Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
-        
+
         if (!$request->isSecure() && app()->environment('production')) {
             $request->setScheme('https');
         }
