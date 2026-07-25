@@ -26,12 +26,12 @@ Route::get('/health', function () {
     return response()->json(['status' => 'ok', 'timestamp' => now()->toDateTimeString()]);
 });
 
-Route::middleware(['guest','installed'])->group(function () {
+Route::middleware(['guest', 'installed'])->group(function () {
     Route::get('login', [AuthController::class, 'loginForm'])->name('loginForm');
     Route::post('login', [AuthController::class, 'login'])->name('login');
 });
 
-Route::middleware(['auth','installed'])->group(function () {
+Route::middleware(['auth', 'installed'])->group(function () {
     Route::get('/', [DashboardController::class, 'dashboard'])->name('dashboard');
     Route::get('logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -86,7 +86,7 @@ Route::middleware(['auth','installed'])->group(function () {
     });
 
     Route::middleware('auth')->prefix('system')->group(function () {
-        Route::get('clear', [AppSettingController::class,'restartSystem'])->name('system.restart');
+        Route::get('clear', [AppSettingController::class, 'restartSystem'])->name('system.restart');
     });
 
 });
