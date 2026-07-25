@@ -37,11 +37,11 @@ class DashboardController extends Controller
 
     public function chartReport()
     {
-        $salesData = Sale::selectRaw('MONTH(`sale_date`) AS month, SUM(total) AS total_amount')
+        $salesData = Sale::selectRaw("strftime('%m', sale_date) AS month, SUM(total) AS total_amount")
             ->groupBy('month')
             ->get();
 
-        $purchasesData = Purchase::selectRaw('MONTH(`purchase_date`) AS month, SUM(grand_total) AS total_amount')
+        $purchasesData = Purchase::selectRaw("strftime('%m', purchase_date) AS month, SUM(grand_total) AS total_amount")
             ->groupBy('month')
             ->get();
 
