@@ -13,9 +13,9 @@ class ReportController extends Controller
      * Sales.
      *
      * @param Request $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\View\View
      */
-    public function sales(Request $request)
+    public function sales(Request $request): \Illuminate\Contracts\View\View
     {
         $from_date = $request->input('from_date', now());
         $to_date = $request->input('to_date', date('Y-m-d', strtotime("+10 days")));
@@ -67,14 +67,16 @@ class ReportController extends Controller
      * Purchases.
      *
      * @param Request $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Contracts\View\View
      */
-    public function purchases(Request $request)
+    public function purchases(Request $request): \Illuminate\Contracts\View\View
     {
         $from_date = $request->input('from_date', now());
         $to_date = $request->input('to_date', date('Y-m-d', strtotime("+10 days")));
 
         $suppliers = Supplier::select('id', 'name')->get();
+        $driver = DB::getDriverName();
+
         if ($driver === 'sqlite') {
             $dateSelectPurchase = "strftime('%d', p.purchase_date) || ' ' || CASE strftime('%m', p.purchase_date) WHEN '01' THEN 'January' WHEN '02' THEN 'February' WHEN '03' THEN 'March' WHEN '04' THEN 'April' WHEN '05' THEN 'May' WHEN '06' THEN 'June' WHEN '07' THEN 'July' WHEN '08' THEN 'August' WHEN '09' THEN 'September' WHEN '10' THEN 'October' WHEN '11' THEN 'November' WHEN '12' THEN 'December' END || ', ' || strftime('%Y', p.purchase_date) as purchase_date";
         } else {
