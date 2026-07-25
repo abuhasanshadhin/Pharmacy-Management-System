@@ -21,6 +21,11 @@ use App\Http\Controllers\PrescriptionController;
 use Illuminate\Support\Facades\Route;
 use \Illuminate\Support\Facades\Artisan;
 
+// Health check route for UptimeRobot
+Route::get('/health', function () {
+    return response()->json(['status' => 'ok', 'timestamp' => now()->toDateTimeString()]);
+})->withoutMiddleware(['auth', 'installed']);
+
 Route::middleware(['guest','installed'])->group(function () {
     Route::get('login', [AuthController::class, 'loginForm'])->name('loginForm');
     Route::post('login', [AuthController::class, 'login'])->name('login');
