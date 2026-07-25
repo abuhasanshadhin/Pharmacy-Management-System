@@ -22,6 +22,14 @@ class ReportController extends Controller
 
         $customers = Customer::select('id', 'name')->get();
 
+        $driver = DB::getDriverName();
+
+        if ($driver === 'sqlite') {
+            $dateSelectSale = "strftime('%d', s.sale_date) || ' ' || CASE strftime('%m', s.sale_date) WHEN '01' THEN 'January' WHEN '02' THEN 'February' WHEN '03' THEN 'March' WHEN '04' THEN 'April' WHEN '05' THEN 'May' WHEN '06' THEN 'June' WHEN '07' THEN 'July' WHEN '08' THEN 'August' WHEN '09' THEN 'September' WHEN '10' THEN 'October' WHEN '11' THEN 'November' WHEN '12' THEN 'December' END || ', ' || strftime('%Y', s.sale_date) as sale_date";
+        } else {
+            $dateSelectSale = "date_format(s.sale_date, '%d %M, %Y') as sale_date";
+        }
+
         $sales = DB::table('sales as s')
             ->select(
                 's.id',
@@ -36,7 +44,7 @@ class ReportController extends Controller
                 'c.name as customer_name',
                 'c.phone as customer_phone'
             )
-            ->selectRaw("strftime('%d', s.sale_date) || ' ' || CASE strftime('%m', s.sale_date) WHEN '01' THEN 'January' WHEN '02' THEN 'February' WHEN '03' THEN 'March' WHEN '04' THEN 'April' WHEN '05' THEN 'May' WHEN '06' THEN 'June' WHEN '07' THEN 'July' WHEN '08' THEN 'August' WHEN '09' THEN 'September' WHEN '10' THEN 'October' WHEN '11' THEN 'November' WHEN '12' THEN 'December' END || ', ' || strftime('%Y', s.sale_date) as sale_date")
+            ->selectRaw($dateSelectSale)
             ->leftJoin('customers as c', 'c.id', '=', 's.customer_id')
             ->where('s.status', 'sold')
             ->when($request->customer_id, function ($query, $id) {
@@ -67,6 +75,12 @@ class ReportController extends Controller
         $to_date = $request->input('to_date', date('Y-m-d', strtotime("+10 days")));
 
         $suppliers = Supplier::select('id', 'name')->get();
+        if ($driver === 'sqlite') {
+            $dateSelectPurchase = "strftime('%d', p.purchase_date) || ' ' || CASE strftime('%m', p.purchase_date) WHEN '01' THEN 'January' WHEN '02' THEN 'February' WHEN '03' THEN 'March' WHEN '04' THEN 'April' WHEN '05' THEN 'May' WHEN '06' THEN 'June' WHEN '07' THEN 'July' WHEN '08' THEN 'August' WHEN '09' THEN 'September' WHEN '10' THEN 'October' WHEN '11' THEN 'November' WHEN '12' THEN 'December' END || ', ' || strftime('%Y', p.purchase_date) as purchase_date";
+        } else {
+            $dateSelectPurchase = "date_format(p.purchase_date, '%d %M, %Y') as purchase_date";
+        }
+
         $purchases = DB::table('purchases as p')
             ->select(
                 'p.id',
@@ -82,7 +96,7 @@ class ReportController extends Controller
                 's.name as supplier_name',
                 's.phone as supplier_phone'
             )
-            ->selectRaw("strftime('%d', p.purchase_date) || ' ' || CASE strftime('%m', p.purchase_date) WHEN '01' THEN 'January' WHEN '02' THEN 'February' WHEN '03' THEN 'March' WHEN '04' THEN 'April' WHEN '05' THEN 'May' WHEN '06' THEN 'June' WHEN '07' THEN 'July' WHEN '08' THEN 'August' WHEN '09' THEN 'September' WHEN '10' THEN 'October' WHEN '11' THEN 'November' WHEN '12' THEN 'December' END || ', ' || strftime('%Y', p.purchase_date) as purchase_date")
+            ->selectRaw($dateSelectPurchase)
             ->leftJoin('suppliers as s', 's.id', '=', 'p.supplier_id')
             ->where('p.status', 'received')
             ->when($request->supplier_id, function ($query, $id) {
